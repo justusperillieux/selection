@@ -101,7 +101,14 @@ func (facts Facts) Clone() Facts {
 }
 
 func (facts Facts) Validate() error {
-	for key, value := range facts {
+	keys := make([]string, 0, len(facts))
+	for key := range facts {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+
+	for _, key := range keys {
+		value := facts[key]
 		if key == "" {
 			return fmt.Errorf("%w: key is empty", ErrInvalidFacts)
 		}

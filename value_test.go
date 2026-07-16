@@ -206,7 +206,28 @@ func TestFactsValidation(t *testing.T) {
 	if !errors.Is(err, ErrInvalidFacts) {
 		t.Fatalf("Validate invalid value = %v, want ErrInvalidFacts", err)
 	}
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Fatalf("Validate invalid value = %v, want ErrInvalidValue", err)
+	}
 	if !strings.Contains(err.Error(), "score") {
 		t.Fatalf("Validate invalid value = %q, want failing key", err)
+	}
+}
+
+func TestFactsValidationUsesFirstInvalidKeyDeterministically(t *testing.T) {
+	facts := Facts{
+		"zeta":   Value{},
+		"middle": Number(math.NaN()),
+		"alpha":  Value{kind: Kind(255)},
+	}
+
+	for attempt := 0; attempt < 100; attempt++ {
+		err := facts.Validate()
+		if err == nil {
+			t.Fatalf("Validate attempt %d = nil, want invalid key alpha", attempt)
+		}
+		if !strings.Contains(err.Error(), `key "alpha"`) {
+			t.Fatalf("Validate attempt %d = %q, want first invalid key alpha", attempt, err)
+		}
 	}
 }
