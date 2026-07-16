@@ -3,6 +3,7 @@ package selection
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"slices"
 )
 
@@ -63,6 +64,16 @@ func Rank[T any](candidates []Candidate[T], requirements []Requirement, rules []
 			}
 			appliedWeight := int64(0)
 			if reason.Matched {
+				direction := ""
+				switch {
+				case rule.Weight > 0 && item.Score > math.MaxInt64-rule.Weight:
+					direction = "overflow"
+				case rule.Weight < 0 && item.Score < math.MinInt64-rule.Weight:
+					direction = "underflow"
+				}
+				if direction != "" {
+					return nil, fmt.Errorf("selection: candidate %q score %s applying rule %d %q: %w", candidate.ID, direction, index, rule.Name, ErrInvalidRequirement)
+				}
 				appliedWeight = rule.Weight
 				item.Score += appliedWeight
 			}

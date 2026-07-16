@@ -193,6 +193,34 @@ func TestRankRecordsAppliedWeightsAndRuleOrder(t *testing.T) {
 	}
 }
 
+func TestRankRejectsScoreOverflowAndUnderflow(t *testing.T) {
+	matched := Requirement{Key: "ready", Operator: Equal, Values: []Value{Boolean(true)}}
+	tests := []struct {
+		name      string
+		weights   []int64
+		direction string
+	}{
+		{name: "positive overflow", weights: []int64{math.MaxInt64, 1}, direction: "overflow"},
+		{name: "negative underflow", weights: []int64{math.MinInt64, -1}, direction: "underflow"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			rules := []ScoreRule{
+				{Name: "boundary", Requirement: matched, Weight: test.weights[0]},
+				{Name: "cross-boundary", Requirement: matched, Weight: test.weights[1]},
+			}
+			ranked, err := Rank([]Candidate[int]{{ID: "candidate", Facts: Facts{"ready": Boolean(true)}}}, nil, rules)
+			if !errors.Is(err, ErrInvalidRequirement) {
+				t.Fatalf("Rank=(%+v,%v), want error wrapping %v", ranked, err, ErrInvalidRequirement)
+			}
+			if !strings.Contains(err.Error(), "candidate") || !strings.Contains(err.Error(), test.direction) {
+				t.Fatalf("Rank error=%q, want candidate context and %q", err, test.direction)
+			}
+		})
+	}
+}
+
 func TestRankAllowsDuplicateRuleNames(t *testing.T) {
 	requirement := Requirement{Key: "ready", Operator: Equal, Values: []Value{Boolean(true)}}
 	rules := []ScoreRule{
