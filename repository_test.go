@@ -67,6 +67,28 @@ func TestCIUsesPrivateModuleTokenWithoutPrintingIt(t *testing.T) {
 	}
 }
 
+func TestCIUsesReadOnlyModuleMode(t *testing.T) {
+	workflow := readRepositoryFile(t, ".github/workflows/ci.yml")
+	if !strings.Contains(workflow, "GOFLAGS: -mod=readonly") {
+		t.Fatal("CI workflow must run Go commands with read-only module files")
+	}
+}
+
+func TestCIVerifiesResolvedPrivateVersionsAndDependencyBoundary(t *testing.T) {
+	workflow := readRepositoryFile(t, ".github/workflows/ci.yml")
+	for _, required := range []string{
+		`go list -m -f '{{if not .Main}}{{.Path}} {{.Version}}{{end}}' all`,
+		`github.com/justusschock/go-*`,
+		`"v0.2.0"`,
+		`go list -deps -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./...`,
+		`test "${dependencies}" = "github.com/justusschock/go-selection"`,
+	} {
+		if !strings.Contains(workflow, required) {
+			t.Errorf("CI workflow is missing dependency gate %q", required)
+		}
+	}
+}
+
 func TestPrivateModulesArePinnedToV020WithoutLocalOverrides(t *testing.T) {
 	goMod := readRepositoryFile(t, "go.mod")
 	if regexp.MustCompile(`(?m)^\s*replace\b`).MatchString(goMod) {
