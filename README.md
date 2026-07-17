@@ -8,7 +8,7 @@ Module path: `github.com/justusschock/go-selection`
 
 ## Requirements and installation
 
-Go 1.26 or newer is required.
+Go 1.22 or newer is required.
 
 Because the module is private, configure repository access through your normal
 GitHub authentication before installing it. Keep credentials out of commands,
@@ -16,7 +16,7 @@ source files, and Go environment settings.
 
 ```bash
 go env -w GOPRIVATE='github.com/justusschock/*'
-go get github.com/justusschock/go-selection@v0.1.0
+go get github.com/justusschock/go-selection@v0.2.0
 ```
 
 ## End-to-end example
@@ -199,7 +199,7 @@ application-specific policy composition beyond the listed operators.
 
 ## Development
 
-Run local verification with Go 1.26 or newer:
+Run local verification with Go 1.22 or newer:
 
 ```bash
 go test ./...
