@@ -9,6 +9,7 @@ permissions:
 
 env:
   GOPRIVATE: github.com/justusschock/go-*
+  GOFLAGS: -mod=readonly
 
 jobs:
   verify:
@@ -43,6 +44,25 @@ jobs:
 
       - name: Verify modules
         run: go mod verify
+
+      - name: Verify private module versions
+        shell: bash
+        run: |
+          while read -r module version; do
+            if [[ -z "${module}" ]]; then
+              continue
+            fi
+            if [[ "${module}" == github.com/justusschock/go-* && "${version}" != "v0.2.0" ]]; then
+              printf 'private module %s resolves to %s; want v0.2.0\n' "${module}" "${version}"
+              exit 1
+            fi
+          done < <(go list -m -f '{{if not .Main}}{{.Path}} {{.Version}}{{end}}' all)
+
+      - name: Verify dependency boundary
+        shell: bash
+        run: |
+          dependencies="$(go list -deps -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./... | LC_ALL=C sort -u)"
+          test "${dependencies}" = "github.com/justusschock/go-selection"
 
       - name: Run unit and integration tests
         run: go test -count=1 ./...
