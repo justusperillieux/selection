@@ -3,7 +3,7 @@ package selection_test
 import (
 	"fmt"
 
-	selection "github.com/justusschock/go-selection"
+	selection "github.com/justusperillieux/go-selection"
 )
 
 func ExampleSelect() {

@@ -23,7 +23,7 @@ func TestReadmeDeclaresGo122(t *testing.T) {
 
 func TestReadmeInstallsV020(t *testing.T) {
 	readme := readRepositoryFile(t, "README.md")
-	if !strings.Contains(readme, "github.com/justusschock/go-selection@v0.2.0") {
+	if !strings.Contains(readme, "github.com/justusperillieux/go-selection@v0.2.0") {
 		t.Fatal("README.md must install go-selection at v0.2.0")
 	}
 }
@@ -57,8 +57,8 @@ func TestCIUsesPrivateModuleTokenWithoutPrintingIt(t *testing.T) {
 	if !strings.Contains(workflow, "GO_MODULES_TOKEN: ${{ secrets.GO_MODULES_TOKEN }}") {
 		t.Fatal("CI workflow must source GO_MODULES_TOKEN from Actions secrets")
 	}
-	if !strings.Contains(workflow, `url."https://x-access-token:${GO_MODULES_TOKEN}@github.com/justusschock/".insteadOf`) {
-		t.Fatal("CI workflow must configure Git for private justusschock modules")
+	if !strings.Contains(workflow, `url."https://x-access-token:${GO_MODULES_TOKEN}@github.com/justusperillieux/".insteadOf`) {
+		t.Fatal("CI workflow must configure Git for private justusperillieux modules")
 	}
 	for _, forbidden := range []string{"echo ${GO_MODULES_TOKEN}", "echo $GO_MODULES_TOKEN", "set -x"} {
 		if strings.Contains(workflow, forbidden) {
@@ -78,10 +78,10 @@ func TestCIVerifiesResolvedPrivateVersionsAndDependencyBoundary(t *testing.T) {
 	workflow := readRepositoryFile(t, ".github/workflows/ci.yml")
 	for _, required := range []string{
 		`go list -m -f '{{if not .Main}}{{.Path}} {{.Version}}{{end}}' all`,
-		`github.com/justusschock/go-*`,
+		`github.com/justusperillieux/go-*`,
 		`"v0.2.0"`,
 		`go list -deps -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./...`,
-		`test "${dependencies}" = "github.com/justusschock/go-selection"`,
+		`test "${dependencies}" = "github.com/justusperillieux/go-selection"`,
 	} {
 		if !strings.Contains(workflow, required) {
 			t.Errorf("CI workflow is missing dependency gate %q", required)
@@ -100,7 +100,7 @@ func TestPrivateModulesArePinnedToV020WithoutLocalOverrides(t *testing.T) {
 		t.Fatalf("inspect go.work: %v", err)
 	}
 
-	privateRequirement := regexp.MustCompile(`(?m)^\s*(?:require\s+)?(github\.com/justusschock/go-[^\s]+)\s+(v[^\s]+)`)
+	privateRequirement := regexp.MustCompile(`(?m)^\s*(?:require\s+)?(github\.com/justusperillieux/go-[^\s]+)\s+(v[^\s]+)`)
 	for _, match := range privateRequirement.FindAllStringSubmatch(goMod, -1) {
 		if match[2] != "v0.2.0" {
 			t.Errorf("private module %s uses %s, want v0.2.0", match[1], match[2])

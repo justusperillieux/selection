@@ -3,7 +3,7 @@ package selection_test
 import (
 	"testing"
 
-	selection "github.com/justusschock/go-selection"
+	selection "github.com/justusperillieux/go-selection"
 )
 
 func TestPublicSelectionPipeline(t *testing.T) {

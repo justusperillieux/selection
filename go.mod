@@ -1,3 +1,3 @@
-module github.com/justusschock/go-selection
+module github.com/justusperillieux/go-selection
 
 go 1.22
