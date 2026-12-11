@@ -403,3 +403,50 @@ func rankedIDs[T any](ranked []Ranked[T]) []string {
 	}
 	return ids
 }
+
+// FR-SEL-17
+func TestRankWithRejectionsReturnsEveryAdmissionReason(t *testing.T) {
+	candidates := []Candidate[int]{
+		{ID: "z", Facts: Facts{"ready": Boolean(false)}},
+		{ID: "middle", Facts: Facts{"ready": Boolean(true), "zone": String("west")}},
+		{ID: "a", Facts: Facts{"zone": String("west")}},
+	}
+	requirements := []Requirement{
+		{Key: "ready", Operator: Equal, Values: []Value{Boolean(true)}},
+		{Key: "zone", Operator: Exists},
+	}
+	ranked, rejected, err := RankWithRejections(candidates, requirements, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy, err := Rank(candidates, requirements, nil)
+	if err != nil || !reflect.DeepEqual(ranked, legacy) || len(ranked) != 1 {
+		t.Fatalf("ranking = %+v, legacy ranking = %+v, error = %v", ranked, legacy, err)
+	}
+	want := []Rejected{
+		{ID: "a", Admission: []Reason{
+			{Key: "ready", Operator: Equal, Code: "missing_fact"},
+			{Key: "zone", Operator: Exists, Matched: true, Code: "matched"},
+		}},
+		{ID: "z", Admission: []Reason{
+			{Key: "ready", Operator: Equal, Code: "not_matched"},
+			{Key: "zone", Operator: Exists, Code: "missing_fact"},
+		}},
+	}
+	if !reflect.DeepEqual(rejected, want) {
+		t.Fatalf("rejections = %+v, want %+v", rejected, want)
+	}
+}
+
+// FR-SEL-17
+func TestRankWithRejectionsDiscardsPartialResultsOnError(t *testing.T) {
+	candidates := []Candidate[int]{
+		{ID: "ready", Facts: Facts{"ready": Boolean(true)}},
+		{ID: "waiting"},
+		{ID: "invalid", Facts: Facts{"": String("invalid key")}},
+	}
+	ranked, rejected, err := RankWithRejections(candidates, []Requirement{{Key: "ready", Operator: Exists}}, nil)
+	if !errors.Is(err, ErrInvalidFacts) || ranked != nil || rejected != nil {
+		t.Fatalf("got (%+v, %+v, %v), want no results and ErrInvalidFacts", ranked, rejected, err)
+	}
+}

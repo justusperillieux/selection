@@ -155,6 +155,10 @@ Each `Ranked[T]` result includes:
 `Select` returns the first ranked result. If no candidate is admitted, it returns
 `ErrNoMatch`.
 
+Use `RankWithRejections` when you also need admission reasons for candidates
+that failed a requirement. Its second result lists rejected candidate IDs in
+ascending order, with all their reasons in requirement order.
+
 ## Determinism and ownership
 
 - Candidate IDs must be non-empty and unique. Identity validation happens before

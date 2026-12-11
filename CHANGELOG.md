@@ -8,6 +8,10 @@ While the major version is `0`, a minor release may break the API.
 
 ## [Unreleased]
 
+### Added
+
+- `RankWithRejections` reports admission reasons for rejected candidates.
+
 ## [0.1.0] - 2026-12-11
 
 First public release.

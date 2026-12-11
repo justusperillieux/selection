@@ -42,6 +42,13 @@ type Ranked[T any] struct {
 	Scores    []ScoreReason
 }
 
+// Rejected identifies one candidate that failed admission. Admission
+// contains one reason per requirement, in requirement order.
+type Rejected struct {
+	ID        string
+	Admission []Reason
+}
+
 // Rank admits the candidates whose facts satisfy every requirement, scores each
 // admitted candidate with rules, and returns them by descending score and then
 // ascending ID. Denied candidates are omitted; if none is admitted the result
@@ -53,20 +60,37 @@ type Ranked[T any] struct {
 // error matching ErrInvalidRequirement. Rank does not mutate its inputs; the
 // payload T is copied by assignment.
 func Rank[T any](candidates []Candidate[T], requirements []Requirement, rules []ScoreRule) ([]Ranked[T], error) {
+	ranked, _, err := rank(candidates, requirements, rules, false)
+	return ranked, err
+}
+
+// RankWithRejections returns the same ranking as Rank and a list of rejected
+// candidate IDs and their admission reasons in ascending ID order. It skips
+// scoring rejected candidates. The reason slices are independent of the
+// inputs. Validation follows Rank, and any error returns two nil slices.
+func RankWithRejections[T any](candidates []Candidate[T], requirements []Requirement, rules []ScoreRule) ([]Ranked[T], []Rejected, error) {
+	return rank(candidates, requirements, rules, true)
+}
+
+func rank[T any](candidates []Candidate[T], requirements []Requirement, rules []ScoreRule, includeRejected bool) ([]Ranked[T], []Rejected, error) {
 	if err := validateCandidateIDs(candidates); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if err := validateRankingRequirements(requirements, rules); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	ranked := make([]Ranked[T], 0, len(candidates))
+	var rejected []Rejected
 	for _, candidate := range candidates {
 		decision, err := Admit(candidate.Facts, requirements)
 		if err != nil {
-			return nil, fmt.Errorf("selection: candidate %q: %w", candidate.ID, err)
+			return nil, nil, fmt.Errorf("selection: candidate %q: %w", candidate.ID, err)
 		}
 		if !decision.Allowed {
+			if includeRejected {
+				rejected = append(rejected, Rejected{ID: candidate.ID, Admission: decision.Reasons})
+			}
 			continue
 		}
 
@@ -80,7 +104,7 @@ func Rank[T any](candidates []Candidate[T], requirements []Requirement, rules []
 		for index, rule := range rules {
 			reason, err := Evaluate(candidate.Facts, rule.Requirement)
 			if err != nil {
-				return nil, fmt.Errorf("selection: candidate %q score rule %d %q: %w", candidate.ID, index, rule.Name, err)
+				return nil, nil, fmt.Errorf("selection: candidate %q score rule %d %q: %w", candidate.ID, index, rule.Name, err)
 			}
 			appliedWeight := int64(0)
 			if reason.Matched {
@@ -92,7 +116,7 @@ func Rank[T any](candidates []Candidate[T], requirements []Requirement, rules []
 					direction = "underflow"
 				}
 				if direction != "" {
-					return nil, fmt.Errorf("selection: candidate %q score %s applying rule %d %q: %w", candidate.ID, direction, index, rule.Name, ErrInvalidRequirement)
+					return nil, nil, fmt.Errorf("selection: candidate %q score %s applying rule %d %q: %w", candidate.ID, direction, index, rule.Name, ErrInvalidRequirement)
 				}
 				appliedWeight = rule.Weight
 				item.Score += appliedWeight
@@ -112,7 +136,10 @@ func Rank[T any](candidates []Candidate[T], requirements []Requirement, rules []
 		}
 		return cmp.Compare(left.Candidate.ID, right.Candidate.ID)
 	})
-	return ranked, nil
+	slices.SortFunc(rejected, func(left, right Rejected) int {
+		return cmp.Compare(left.ID, right.ID)
+	})
+	return ranked, rejected, nil
 }
 
 // Select returns the first result of Rank, or ErrNoMatch if no candidate is
