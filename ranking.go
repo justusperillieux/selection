@@ -7,24 +7,34 @@ import (
 	"slices"
 )
 
+// Candidate is one option to rank. ID must be non-empty and unique among the
+// candidates passed to Rank or Select; Value is the caller's payload.
 type Candidate[T any] struct {
 	ID    string
 	Value T
 	Facts Facts
 }
 
+// ScoreRule adds Weight to a candidate's score when Requirement matches its
+// facts. Name must be non-empty but need not be unique; Weight may be
+// negative.
 type ScoreRule struct {
 	Name        string
 	Requirement Requirement
 	Weight      int64
 }
 
+// ScoreReason explains one ScoreRule for one candidate. Weight is the weight
+// applied: the rule's weight if it matched, otherwise zero.
 type ScoreReason struct {
 	Name   string
 	Weight int64
 	Reason Reason
 }
 
+// Ranked is one admitted candidate with its total score, its admission
+// reasons in requirement order and one ScoreReason per rule in rule order.
+// Its Facts and slices are independent of the inputs.
 type Ranked[T any] struct {
 	Candidate Candidate[T]
 	Score     int64
@@ -32,6 +42,16 @@ type Ranked[T any] struct {
 	Scores    []ScoreReason
 }
 
+// Rank admits the candidates whose facts satisfy every requirement, scores each
+// admitted candidate with rules, and returns them by descending score and then
+// ascending ID. Denied candidates are omitted; if none is admitted the result
+// is empty.
+//
+// Candidate IDs are checked first (ErrDuplicateCandidate), then the
+// requirements and rules (ErrInvalidRequirement), then each candidate's facts
+// (ErrInvalidFacts). A score that would overflow or underflow int64 returns an
+// error matching ErrInvalidRequirement. Rank does not mutate its inputs; the
+// payload T is copied by assignment.
 func Rank[T any](candidates []Candidate[T], requirements []Requirement, rules []ScoreRule) ([]Ranked[T], error) {
 	if err := validateCandidateIDs(candidates); err != nil {
 		return nil, err
@@ -95,6 +115,8 @@ func Rank[T any](candidates []Candidate[T], requirements []Requirement, rules []
 	return ranked, nil
 }
 
+// Select returns the first result of Rank, or ErrNoMatch if no candidate is
+// admitted. Errors from Rank are returned unchanged.
 func Select[T any](candidates []Candidate[T], requirements []Requirement, rules []ScoreRule) (Ranked[T], error) {
 	ranked, err := Rank(candidates, requirements, rules)
 	if err != nil {

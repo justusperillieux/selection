@@ -9,11 +9,18 @@ const (
 	reasonKindMismatch = "kind_mismatch"
 )
 
+// Decision is the result of Admit.
 type Decision struct {
+	// Allowed reports whether every requirement matched.
 	Allowed bool
+	// Reasons holds one Reason per requirement, in requirement order.
 	Reasons []Reason
 }
 
+// Evaluate validates facts and requirement and explains whether the
+// requirement matches. A missing fact or a fact whose kind no value can be
+// compared with is a negative Reason, not an error. Errors match
+// ErrInvalidFacts or ErrInvalidRequirement.
 func Evaluate(facts Facts, requirement Requirement) (Reason, error) {
 	if err := facts.Validate(); err != nil {
 		return Reason{}, err
@@ -24,6 +31,10 @@ func Evaluate(facts Facts, requirement Requirement) (Reason, error) {
 	return evaluateRequirement(facts, requirement), nil
 }
 
+// Admit evaluates every requirement against facts without stopping at the
+// first failure and allows the facts only if all requirements match. An empty
+// requirement list allows valid facts. Errors match ErrInvalidFacts or
+// ErrInvalidRequirement; no partial Decision is returned.
 func Admit(facts Facts, requirements []Requirement) (Decision, error) {
 	if err := facts.Validate(); err != nil {
 		return Decision{}, err
