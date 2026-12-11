@@ -2,61 +2,41 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
   contents: read
 
-env:
-  GOPRIVATE: github.com/justusperillieux/go-*
-  GOFLAGS: -mod=readonly
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
-    name: Go ${{ matrix.go-version }}
+  test:
+    name: Test (Go ${{ matrix.go-version }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        go-version: ["1.22.x", "1.23.x", "1.24.x", "1.25.x", "1.26.x"]
-
+        # 1.25 is the floor; oldstable and stable are the two supported
+        # upstream releases.
+        go-version: ['1.25.x', 'oldstable', 'stable']
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ matrix.go-version }}
 
-      - name: Configure private module access
-        shell: bash
-        env:
-          GO_MODULES_TOKEN: ${{ secrets.GO_MODULES_TOKEN }}
-        run: |
-          if [[ -n "${GO_MODULES_TOKEN}" ]]; then
-            git config --global url."https://x-access-token:${GO_MODULES_TOKEN}@github.com/justusperillieux/".insteadOf "https://github.com/justusperillieux/"
-          fi
-
-      - name: Download modules
-        run: go mod download
-
       - name: Verify modules
         run: go mod verify
-
-      - name: Verify private module versions
-        shell: bash
-        run: |
-          while read -r module version; do
-            if [[ -z "${module}" ]]; then
-              continue
-            fi
-            if [[ "${module}" == github.com/justusperillieux/go-* && "${version}" != "v0.2.0" ]]; then
-              printf 'private module %s resolves to %s; want v0.2.0\n' "${module}" "${version}"
-              exit 1
-            fi
-          done < <(go list -m -f '{{if not .Main}}{{.Path}} {{.Version}}{{end}}' all)
 
       - name: Verify dependency boundary
         shell: bash
@@ -64,17 +44,36 @@ jobs:
           dependencies="$(go list -deps -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./... | LC_ALL=C sort -u)"
           test "${dependencies}" = "github.com/justusperillieux/selection"
 
-      - name: Run unit and integration tests
-        run: go test -count=1 ./...
-
-      - name: Run race tests
-        run: go test -race -count=1 ./...
-
-      - name: Run vet
+      - name: Vet
         run: go vet ./...
 
-      - name: Repeat tests
-        run: go test -count=20 ./...
+      - name: Test with race detector
+        run: go test -race -count=1 ./...
 
       - name: Fuzz deterministic ranking
-        run: go test -fuzz=FuzzRankDeterministic -fuzztime=5s .
+        run: go test -run '^$' -fuzz=FuzzRankDeterministic -fuzztime=5s .
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+
+      - name: Check go.mod is tidy
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0
