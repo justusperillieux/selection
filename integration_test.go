@@ -6,6 +6,7 @@ import (
 	selection "github.com/justusperillieux/selection"
 )
 
+// FR-SEL-08, FR-SEL-11, FR-SEL-13, FR-SEL-15
 func TestPublicSelectionPipeline(t *testing.T) {
 	candidates := []selection.Candidate[string]{
 		{

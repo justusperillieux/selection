@@ -2,6 +2,7 @@ package selection
 
 import "testing"
 
+// NFR-SEL-01
 func FuzzRankDeterministic(f *testing.F) {
 	f.Add("a", "b")
 	f.Fuzz(func(t *testing.T, first, second string) {

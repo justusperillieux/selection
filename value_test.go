@@ -7,6 +7,7 @@ import (
 	"testing"
 )
 
+// FR-SEL-01
 func TestValuesKindsUseStableOrdinals(t *testing.T) {
 	kinds := []Kind{KindString, KindNumber, KindBoolean, KindStrings}
 	for index, kind := range kinds {
@@ -21,6 +22,7 @@ func TestValuesKindsUseStableOrdinals(t *testing.T) {
 	}
 }
 
+// FR-SEL-01
 func TestValuesConstructorsAndAccessors(t *testing.T) {
 	stringValue := String("linux")
 	if got := stringValue.Kind(); got != KindString {
@@ -77,6 +79,7 @@ func TestValuesConstructorsAndAccessors(t *testing.T) {
 	}
 }
 
+// FR-SEL-01, FR-SEL-02
 func TestValuesCopyCollectionsAndRejectNonFiniteNumbers(t *testing.T) {
 	source := []string{"gpu", "ssd"}
 	value := Strings(source...)
@@ -99,6 +102,7 @@ func TestValuesCopyCollectionsAndRejectNonFiniteNumbers(t *testing.T) {
 	}
 }
 
+// FR-SEL-02
 func TestValuesValidation(t *testing.T) {
 	valid := []Value{
 		String(""),
@@ -122,6 +126,7 @@ func TestValuesValidation(t *testing.T) {
 	}
 }
 
+// FR-SEL-16
 func TestValuesExposeStableErrors(t *testing.T) {
 	tests := []struct {
 		name string
@@ -144,6 +149,7 @@ func TestValuesExposeStableErrors(t *testing.T) {
 	}
 }
 
+// FR-SEL-03
 func TestFactsCloneAndValidation(t *testing.T) {
 	facts := Facts{"os": String("linux")}
 	clone := facts.Clone()
@@ -157,6 +163,7 @@ func TestFactsCloneAndValidation(t *testing.T) {
 	}
 }
 
+// FR-SEL-03
 func TestFactsCloneDeepCopiesStringSlices(t *testing.T) {
 	facts := Facts{
 		"features": Strings("gpu", "ssd"),
@@ -190,6 +197,7 @@ func TestFactsCloneDeepCopiesStringSlices(t *testing.T) {
 	}
 }
 
+// FR-SEL-03, FR-SEL-16
 func TestFactsValidation(t *testing.T) {
 	valid := []Facts{
 		nil,
@@ -214,6 +222,7 @@ func TestFactsValidation(t *testing.T) {
 	}
 }
 
+// FR-SEL-03, NFR-SEL-01
 func TestFactsValidationUsesFirstInvalidKeyDeterministically(t *testing.T) {
 	facts := Facts{
 		"zeta":   Value{},

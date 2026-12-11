@@ -6,6 +6,7 @@ import (
 	selection "github.com/justusperillieux/selection"
 )
 
+// FR-SEL-15
 func ExampleSelect() {
 	candidates := []selection.Candidate[string]{
 		{ID: "b", Value: "node-b", Facts: selection.Facts{"region": selection.String("eu"), "warm": selection.Boolean(false)}},

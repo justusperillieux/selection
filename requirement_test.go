@@ -6,6 +6,7 @@ import (
 	"testing"
 )
 
+// FR-SEL-05
 func TestEvaluateOperatorConstantsAreStable(t *testing.T) {
 	tests := []struct {
 		operator Operator
@@ -28,6 +29,7 @@ func TestEvaluateOperatorConstantsAreStable(t *testing.T) {
 	}
 }
 
+// FR-SEL-04
 func TestEvaluateRequirementValidation(t *testing.T) {
 	valid := []Requirement{
 		{Key: "os", Operator: Exists},
@@ -86,6 +88,7 @@ func TestEvaluateRequirementValidation(t *testing.T) {
 	}
 }
 
+// FR-SEL-05, FR-SEL-06
 func TestEvaluateOperators(t *testing.T) {
 	facts := Facts{
 		"os":       String("linux"),
@@ -127,6 +130,7 @@ func TestEvaluateOperators(t *testing.T) {
 	}
 }
 
+// FR-SEL-05
 func TestEvaluateMembershipUsesEveryCompatibleHeterogeneousValue(t *testing.T) {
 	facts := Facts{"os": String("linux")}
 	tests := []struct {
@@ -180,6 +184,7 @@ func TestEvaluateMembershipUsesEveryCompatibleHeterogeneousValue(t *testing.T) {
 	}
 }
 
+// FR-SEL-06
 func TestEvaluateReportsMissingFactsAndKindMismatches(t *testing.T) {
 	facts := Facts{
 		"os":       String("linux"),
@@ -214,6 +219,7 @@ func TestEvaluateReportsMissingFactsAndKindMismatches(t *testing.T) {
 	}
 }
 
+// FR-SEL-05
 func TestEvaluateEqualitySupportsEveryValueKind(t *testing.T) {
 	facts := Facts{
 		"name":     String("node-a"),
@@ -237,6 +243,7 @@ func TestEvaluateEqualitySupportsEveryValueKind(t *testing.T) {
 	}
 }
 
+// FR-SEL-07
 func TestEvaluateRejectsInvalidFactsAndRequirements(t *testing.T) {
 	validRequirement := Requirement{Key: "os", Operator: Exists}
 	tests := []struct {

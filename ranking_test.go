@@ -9,6 +9,7 @@ import (
 	"testing"
 )
 
+// FR-SEL-11, FR-SEL-13
 func TestRankFiltersScoresAndTieBreaksByID(t *testing.T) {
 	candidates := []Candidate[string]{
 		{ID: "b", Value: "second", Facts: Facts{"os": String("linux"), "gpu": Boolean(true)}},
@@ -45,6 +46,7 @@ func TestRankFiltersScoresAndTieBreaksByID(t *testing.T) {
 	}
 }
 
+// FR-SEL-09
 func TestRankRejectsEmptyAndDuplicateIDsBeforeEvaluation(t *testing.T) {
 	invalidFacts := Facts{"score": Number(math.NaN())}
 	invalidRequirements := []Requirement{{Key: "os", Operator: Equal}}
@@ -86,6 +88,7 @@ func TestRankRejectsEmptyAndDuplicateIDsBeforeEvaluation(t *testing.T) {
 	}
 }
 
+// FR-SEL-10, FR-SEL-16
 func TestRankRejectsInvalidFactsRequirementsAndRules(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -155,6 +158,7 @@ func TestRankRejectsInvalidFactsRequirementsAndRules(t *testing.T) {
 	}
 }
 
+// FR-SEL-11
 func TestRankRecordsAppliedWeightsAndRuleOrder(t *testing.T) {
 	candidates := []Candidate[int]{{
 		ID: "only",
@@ -193,6 +197,7 @@ func TestRankRecordsAppliedWeightsAndRuleOrder(t *testing.T) {
 	}
 }
 
+// FR-SEL-12
 func TestRankRejectsScoreOverflowAndUnderflow(t *testing.T) {
 	matched := Requirement{Key: "ready", Operator: Equal, Values: []Value{Boolean(true)}}
 	tests := []struct {
@@ -221,6 +226,7 @@ func TestRankRejectsScoreOverflowAndUnderflow(t *testing.T) {
 	}
 }
 
+// FR-SEL-11
 func TestRankAllowsDuplicateRuleNames(t *testing.T) {
 	requirement := Requirement{Key: "ready", Operator: Equal, Values: []Value{Boolean(true)}}
 	rules := []ScoreRule{
@@ -239,6 +245,7 @@ func TestRankAllowsDuplicateRuleNames(t *testing.T) {
 	}
 }
 
+// FR-SEL-13, NFR-SEL-01
 func TestRankOrderIsDeterministicAcrossCandidatePermutations(t *testing.T) {
 	candidates := map[string]Candidate[int]{
 		"a": {ID: "a", Facts: Facts{"bonus": Boolean(true), "penalty": Boolean(false)}},
@@ -273,6 +280,7 @@ func TestRankOrderIsDeterministicAcrossCandidatePermutations(t *testing.T) {
 	}
 }
 
+// FR-SEL-13
 func TestRankReturnsEmptyWhenAllCandidatesAreDenied(t *testing.T) {
 	ranked, err := Rank(
 		[]Candidate[int]{{ID: "only", Facts: Facts{"ready": Boolean(false)}}},
@@ -287,6 +295,7 @@ func TestRankReturnsEmptyWhenAllCandidatesAreDenied(t *testing.T) {
 	}
 }
 
+// FR-SEL-15
 func TestSelectReturnsTopCandidateOrNoMatch(t *testing.T) {
 	t.Run("top candidate", func(t *testing.T) {
 		selected, err := Select([]Candidate[string]{{ID: "b", Value: "second"}, {ID: "a", Value: "first"}}, nil, nil)
@@ -320,6 +329,7 @@ func TestSelectReturnsTopCandidateOrNoMatch(t *testing.T) {
 	}
 }
 
+// FR-SEL-14
 func TestRankClonesOutputsAndPreservesInputs(t *testing.T) {
 	candidates := []Candidate[string]{{
 		ID:    "node",

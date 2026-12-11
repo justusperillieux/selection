@@ -6,6 +6,7 @@ import (
 	"testing"
 )
 
+// FR-SEL-08
 func TestAdmitReturnsEveryReasonInRequirementOrder(t *testing.T) {
 	requirements := []Requirement{
 		{Key: "os", Operator: Equal, Values: []Value{String("linux")}},
@@ -25,6 +26,7 @@ func TestAdmitReturnsEveryReasonInRequirementOrder(t *testing.T) {
 	assertEvaluateReason(t, decision.Reasons[1], requirements[1], false, "not_matched")
 }
 
+// FR-SEL-08
 func TestAdmitAllowsOnlyWhenEveryReasonMatches(t *testing.T) {
 	facts := Facts{"os": String("linux"), "cores": Number(8)}
 	tests := []struct {
@@ -66,6 +68,7 @@ func TestAdmitAllowsOnlyWhenEveryReasonMatches(t *testing.T) {
 	}
 }
 
+// FR-SEL-08
 func TestAdmitIncludesNegativeReasonsWithoutShortCircuiting(t *testing.T) {
 	facts := Facts{
 		"os":       String("linux"),
@@ -95,6 +98,7 @@ func TestAdmitIncludesNegativeReasonsWithoutShortCircuiting(t *testing.T) {
 	}
 }
 
+// FR-SEL-08
 func TestAdmitRejectsInvalidFactsAndRequirements(t *testing.T) {
 	tests := []struct {
 		name         string
@@ -126,6 +130,7 @@ func TestAdmitRejectsInvalidFactsAndRequirements(t *testing.T) {
 	}
 }
 
+// FR-SEL-08
 func TestAdmitReturnsIndependentReasonSlices(t *testing.T) {
 	facts := Facts{"os": String("linux")}
 	requirements := []Requirement{{Key: "os", Operator: Exists}}
