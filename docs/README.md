@@ -19,4 +19,4 @@ Requirement area code: `SEL` (`FR-SEL-NN`, `NFR-SEL-NN`).
 | ADR | Title | Status |
 |---|---|---|
 | [0001](adr/0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
-| [0002](adr/0002-ranking-rejections.md) | Reasons for rejected candidates | Proposed |
+| [0002](adr/0002-ranking-rejections.md) | Reasons for rejected candidates | Accepted |
