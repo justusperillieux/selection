@@ -1,22 +1,23 @@
-# go-selection
+# selection
 
-`go-selection` provides deterministic, explainable admission and weighted
-selection for caller-supplied candidates. It is a private, standard-library-only
-module with no Grid or product-specific resource types.
+`selection` is a Go library for deterministic, explainable admission and
+weighted selection of caller-supplied candidates. You describe each candidate
+with typed facts, filter candidates with requirements, rank the admitted ones
+with weighted score rules, and get back every reason behind the result. It is
+for Go developers who place work on nodes, pick a backend or replica, or choose
+between any other options by policy and want the same answer for the same
+input. The module uses only the standard library.
 
-Module path: `github.com/justusperillieux/selection`
-
-## Requirements and installation
-
-Go 1.22 or newer is required.
-
-Because the module is private, configure repository access through your normal
-GitHub authentication before installing it. Keep credentials out of commands,
-source files, and Go environment settings.
+## Installation
 
 ```bash
-go env -w GOPRIVATE='github.com/justusperillieux/*'
-go get github.com/justusperillieux/selection@v0.2.0
+go get github.com/justusperillieux/selection@v0.1.0
+```
+
+Requires Go 1.25 or newer. Import the package as:
+
+```go
+import selection "github.com/justusperillieux/selection"
 ```
 
 ## End-to-end example
@@ -197,18 +198,24 @@ schedule work, retry failures, parse a policy language, or provide randomized or
 round-robin balancing. Callers own fact production, payload lifetimes, and any
 application-specific policy composition beyond the listed operators.
 
-## Development
+## Documentation
 
-Run local verification with Go 1.22 or newer:
+- API reference: [pkg.go.dev/github.com/justusperillieux/selection](https://pkg.go.dev/github.com/justusperillieux/selection)
+- Requirements and design decisions: [docs/README.md](docs/README.md)
+  (PRD and ADRs)
+
+## Contributing
+
+Contributions are welcome through pull requests; nothing is pushed to `main`
+directly. Read [AGENTS.md](AGENTS.md) first: it describes the docs-first
+process, the public API rules and the checks to run before opening a pull
+request. Besides those checks, a short fuzz run guards ranking determinism:
 
 ```bash
-go test ./...
-go test -race ./...
-go vet ./...
-go test -count=20 ./...
-go test -fuzz=FuzzRankDeterministic -fuzztime=5s .
+go test -run '^$' -fuzz=FuzzRankDeterministic -fuzztime=5s .
 ```
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and
+[NOTICE](NOTICE).
