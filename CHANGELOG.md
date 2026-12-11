@@ -8,6 +8,13 @@ While the major version is `0`, a minor release may break the API.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-11
+
+### Fixed
+
+- The installation example now selects a release that includes
+  `RankWithRejections`.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added
@@ -43,6 +50,7 @@ First public release.
 
 Uses only the standard library. Requires Go 1.25 or newer.
 
-[Unreleased]: https://github.com/justusperillieux/selection/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/justusperillieux/selection/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/justusperillieux/selection/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/justusperillieux/selection/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/justusperillieux/selection/releases/tag/v0.1.0

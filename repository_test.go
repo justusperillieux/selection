@@ -24,10 +24,10 @@ func TestReadmeDeclaresGo125(t *testing.T) {
 	}
 }
 
-func TestReadmeInstallsV010(t *testing.T) {
+func TestReadmeInstallsV021(t *testing.T) {
 	readme := readRepositoryFile(t, "README.md")
-	if !strings.Contains(readme, "go get github.com/justusperillieux/selection@v0.1.0") {
-		t.Fatal("README.md must install selection at v0.1.0")
+	if !strings.Contains(readme, "go get github.com/justusperillieux/selection@v0.2.1") {
+		t.Fatal("README.md must install selection at v0.2.1")
 	}
 }
 
