@@ -8,6 +8,12 @@ While the major version is `0`, a minor release may break the API.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+### Added
+
+- `RankWithRejections` reports admission reasons for rejected candidates.
+
 ## [0.1.0] - 2026-12-11
 
 First public release.
@@ -37,5 +43,6 @@ First public release.
 
 Uses only the standard library. Requires Go 1.25 or newer.
 
-[Unreleased]: https://github.com/justusperillieux/selection/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/justusperillieux/selection/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/justusperillieux/selection/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/justusperillieux/selection/releases/tag/v0.1.0

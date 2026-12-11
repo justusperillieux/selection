@@ -78,6 +78,7 @@ for every requirement and rule.
 | FR-SEL-14 | `Rank` does not mutate its candidate, requirement or rule inputs. Returned candidate facts and admission and score-reason slices share no storage with the inputs or with other calls. The payload `Value` of type `T` is copied by assignment only. | MUST |
 | FR-SEL-15 | `Select` returns the first result of `Rank`, `ErrNoMatch` when there are no candidates or none is admitted, and any `Rank` error unchanged. | MUST |
 | FR-SEL-16 | The sentinel errors `ErrInvalidValue`, `ErrInvalidFacts`, `ErrInvalidRequirement`, `ErrDuplicateCandidate` and `ErrNoMatch` have stable messages, and every returned error keeps its sentinels reachable through `errors.Is` while adding context. | MUST |
+| FR-SEL-17 | `RankWithRejections` returns the usual ranking and a list of rejected candidate IDs in ascending order, with every admission reason in requirement order. It does not score rejected candidates. On error neither list is returned. | MUST |
 
 ## 5. Non-functional requirements
 
@@ -128,6 +129,8 @@ type Ranked[T any] struct {
 	Admission []Reason; Scores []ScoreReason
 }
 func Rank[T any]([]Candidate[T], []Requirement, []ScoreRule) ([]Ranked[T], error)
+type Rejected struct { ID string; Admission []Reason }
+func RankWithRejections[T any]([]Candidate[T], []Requirement, []ScoreRule) ([]Ranked[T], []Rejected, error)
 func Select[T any]([]Candidate[T], []Requirement, []ScoreRule) (Ranked[T], error)
 
 var ErrInvalidValue, ErrInvalidFacts, ErrInvalidRequirement,
@@ -154,6 +157,7 @@ var ErrInvalidValue, ErrInvalidFacts, ErrInvalidRequirement,
 | Inputs preserved, outputs independent | FR-SEL-14 | `TestRankClonesOutputsAndPreservesInputs` |
 | Select winner and no-match | FR-SEL-15 | `TestSelectReturnsTopCandidateOrNoMatch`, `ExampleSelect`, `TestPublicSelectionPipeline` |
 | Stable sentinels reachable through context | FR-SEL-16 | `TestValuesExposeStableErrors`, `TestRankRejectsInvalidFactsRequirementsAndRules`, `TestFactsValidation` |
+| Ranking includes rejected candidates and returns no partial results on error | FR-SEL-17 | `TestRankWithRejectionsReturnsEveryAdmissionReason`, `TestRankWithRejectionsDiscardsPartialResultsOnError`, `ExampleRankWithRejections` |
 | Standard-library-only module, Go floor and hygiene | NFR-SEL-02, NFR-SEL-03 | `TestModuleDeclaresGo125`, `TestReadmeDeclaresGo125`, `TestModuleHasNoRequirementsOrLocalOverrides`, `TestCIVerifiesDependencyBoundary`, `TestCIExercisesEverySupportedGoVersionAndReleaseGate` |
 
 ## 8. Source references

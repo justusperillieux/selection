@@ -20,3 +20,20 @@ func ExampleSelect() {
 	fmt.Println(winner.Candidate.Value, winner.Score)
 	// Output: node-a 10
 }
+
+func ExampleRankWithRejections() {
+	candidates := []selection.Candidate[string]{
+		{ID: "runner-a", Facts: selection.Facts{"ready": selection.Boolean(true)}},
+		{ID: "runner-b"},
+	}
+	requirements := []selection.Requirement{{Key: "ready", Operator: selection.Exists}}
+	ranked, rejected, err := selection.RankWithRejections(candidates, requirements, nil)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(ranked[0].Candidate.ID)
+	fmt.Println(rejected[0].ID, rejected[0].Admission[0].Code)
+	// Output:
+	// runner-a
+	// runner-b missing_fact
+}
