@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: |
           dependencies="$(go list -deps -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./... | LC_ALL=C sort -u)"
-          test "${dependencies}" = "github.com/justusperillieux/go-selection"
+          test "${dependencies}" = "github.com/justusperillieux/selection"
 
       - name: Run unit and integration tests
         run: go test -count=1 ./...

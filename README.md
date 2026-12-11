@@ -4,7 +4,7 @@
 selection for caller-supplied candidates. It is a private, standard-library-only
 module with no Grid or product-specific resource types.
 
-Module path: `github.com/justusperillieux/go-selection`
+Module path: `github.com/justusperillieux/selection`
 
 ## Requirements and installation
 
@@ -16,7 +16,7 @@ source files, and Go environment settings.
 
 ```bash
 go env -w GOPRIVATE='github.com/justusperillieux/*'
-go get github.com/justusperillieux/go-selection@v0.2.0
+go get github.com/justusperillieux/selection@v0.2.0
 ```
 
 ## End-to-end example
@@ -31,7 +31,7 @@ package main
 import (
 	"fmt"
 
-	selection "github.com/justusperillieux/go-selection"
+	selection "github.com/justusperillieux/selection"
 )
 
 func main() {

@@ -1,3 +1,3 @@
-module github.com/justusperillieux/go-selection
+module github.com/justusperillieux/selection
 
-go 1.22
+go 1.25

@@ -23,7 +23,7 @@ func TestReadmeDeclaresGo122(t *testing.T) {
 
 func TestReadmeInstallsV020(t *testing.T) {
 	readme := readRepositoryFile(t, "README.md")
-	if !strings.Contains(readme, "github.com/justusperillieux/go-selection@v0.2.0") {
+	if !strings.Contains(readme, "github.com/justusperillieux/selection@v0.2.0") {
 		t.Fatal("README.md must install go-selection at v0.2.0")
 	}
 }
@@ -81,7 +81,7 @@ func TestCIVerifiesResolvedPrivateVersionsAndDependencyBoundary(t *testing.T) {
 		`github.com/justusperillieux/go-*`,
 		`"v0.2.0"`,
 		`go list -deps -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./...`,
-		`test "${dependencies}" = "github.com/justusperillieux/go-selection"`,
+		`test "${dependencies}" = "github.com/justusperillieux/selection"`,
 	} {
 		if !strings.Contains(workflow, required) {
 			t.Errorf("CI workflow is missing dependency gate %q", required)
